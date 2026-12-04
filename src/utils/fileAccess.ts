@@ -1,4 +1,6 @@
-import { LocalFileMap, VexFileItem, VexModelEntry } from '../types/vex';
+import { LocalFileMap, VexModelEntry } from '../types/vex';
+
+const blobUrlCache = new WeakMap<File, string>();
 
 export function buildStaticFilePath(folderName: string, fileName: string): string {
   return `./instructions/${encodeURIComponent(folderName)}/${encodeURIComponent(fileName)}`;
@@ -10,7 +12,6 @@ export function getLocalMapKey(folderName: string, fileName: string): string {
 
 export function indexPickedDirectoryFiles(fileList: FileList): {
   map: LocalFileMap;
-  matchedCount: number;
   totalPicked: number;
 } {
   const map: LocalFileMap = new Map();
@@ -21,7 +22,8 @@ export function indexPickedDirectoryFiles(fileList: FileList): {
     if (!file) continue;
     totalPicked++;
 
-    const relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+    const relPath =
+      (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
     const segments = relPath.split('/').filter(Boolean);
 
     if (segments.length >= 2) {
@@ -29,14 +31,14 @@ export function indexPickedDirectoryFiles(fileList: FileList): {
       const parentFolder = segments[segments.length - 2];
       map.set(getLocalMapKey(parentFolder, fileName), file);
     }
-    // Also store bare filename fallback if unique
+
     const bareKey = `*/${file.name.trim().toLowerCase()}`;
     if (!map.has(bareKey)) {
       map.set(bareKey, file);
     }
   }
 
-  return { map, matchedCount: map.size, totalPicked };
+  return { map, totalPicked };
 }
 
 export function findLocalFile(
@@ -49,23 +51,24 @@ export function findLocalFile(
   return localFiles.get(`*/${fileName.trim().toLowerCase()}`);
 }
 
-export async function checkStaticAssetExists(url: string, expectedType: VexFileItem['type']): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'HEAD' });
-    if (!res.ok) return false;
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    // Vite SPA dev server returns text/html for missing static files
-    if (contentType.includes('text/html')) return false;
-    if (expectedType === 'pdf' && contentType && !contentType.includes('pdf') && !contentType.includes('octet-stream')) {
-      return false;
-    }
-    if (expectedType === 'image' && contentType && !contentType.includes('image') && !contentType.includes('octet-stream')) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
+export function getCachedBlobUrl(file: File): string {
+  const existing = blobUrlCache.get(file);
+  if (existing) return existing;
+  const created = URL.createObjectURL(file);
+  blobUrlCache.set(file, created);
+  return created;
+}
+
+export function resolveFileHref(
+  localFiles: LocalFileMap,
+  folderName: string,
+  fileName: string
+): string {
+  const local = findLocalFile(localFiles, folderName, fileName);
+  if (local) {
+    return getCachedBlobUrl(local);
   }
+  return buildStaticFilePath(folderName, fileName);
 }
 
 export function countMatchedCatalogFiles(
@@ -90,14 +93,4 @@ export function countMatchedCatalogFiles(
   }
 
   return { matchedFiles, matchedModels };
-}
-
-export function triggerDirectDownload(url: string, fileName: string): void {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.rel = 'noopener noreferrer';
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
 }
