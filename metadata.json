@@ -1,0 +1,6 @@
+{
+  "name": "VEX Архив — Инструкции по робототехнике",
+  "description": "Каталог инструкций по сборке моделей VEX Robotics и HEXBUG: категоризация по сериям, поиск по артикулу и файлам, просмотр PDF и схем в браузере, скачивание и готовность к GitHub Pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
