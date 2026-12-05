@@ -13,7 +13,7 @@ interface ModelCardProps {
 export const ModelCard: React.FC<ModelCardProps> = ({ model, localFiles }) => {
   const imageFile = model.files.find((f) => f.type === 'image');
   const imageHref = imageFile
-    ? resolveFileHref(localFiles, model.folderName, imageFile.name)
+    ? resolveFileHref(localFiles, model.folderName, imageFile.name, 'image')
     : null;
 
   const [imgFailed, setImgFailed] = useState(false);
@@ -24,7 +24,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, localFiles }) => {
 
   const primaryPdf = model.files.find((f) => f.type === 'pdf');
   const mainHref = primaryPdf
-    ? resolveFileHref(localFiles, model.folderName, primaryPdf.name)
+    ? resolveFileHref(localFiles, model.folderName, primaryPdf.name, 'pdf')
     : imageHref;
 
   return (
@@ -90,7 +90,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, localFiles }) => {
             </div>
           ) : (
             model.files.map((file) => {
-              const href = resolveFileHref(localFiles, model.folderName, file.name);
+              const href = resolveFileHref(localFiles, model.folderName, file.name, file.type);
               const isPdf = file.type === 'pdf';
               return (
                 <div
