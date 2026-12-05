@@ -42,6 +42,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, localFiles }) => {
             <img
               src={imageHref}
               alt={model.title}
+              loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-contain"
