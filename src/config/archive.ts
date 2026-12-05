@@ -8,4 +8,4 @@ export const ARCHIVE_ORG_ITEM_ID = 'vex-robotics-instructions-2026';
 export const ARCHIVE_ORG_PRESERVE_FOLDERS = true;
 
 // false — картинки загружаются с GitHub Pages (быстрее), true — тоже с archive.org
-export const ARCHIVE_ORG_USE_FOR_IMAGES = false;
+export const ARCHIVE_ORG_USE_FOR_IMAGES = true;
